@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:studentapp/screens/addstudentscreen/addoreditstudent.dart';
 import 'package:studentapp/screens/homescreen/widgets/studenttile.dart';
+import 'package:studentapp/screens/mapscreen/map_screen.dart';
 import 'package:studentapp/services/bloc/student_bloc.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -70,6 +71,18 @@ class _HomeScreenState extends State<HomeScreen> {
               },
               icon: const Icon(Icons.refresh),
             ),
+
+            IconButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const MapScreen()),
+                );
+              },
+              icon: const Icon(Icons.map_sharp),
+              tooltip: 'College Location',
+            ),
+
             // Toggle between grid and list view
             IconButton(
               onPressed: () => setState(() => _isGridView = !_isGridView),
