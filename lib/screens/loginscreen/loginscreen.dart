@@ -148,106 +148,108 @@ class _loginScreenState extends State<loginScreen> {
         behavior: HitTestBehavior.translucent,
         // Tapping anywhere outside a TextField dismisses the keyboard.
         onTap: () => FocusScope.of(context).unfocus(),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Avatar icon
-              const CircleAvatar(
-                radius: 50,
-                backgroundColor: Colors.orange,
-                child: Icon(Icons.person, size: 50, color: Colors.white),
-              ),
-              const SizedBox(height: 24),
-
-              // Username field
-              TextField(
-                controller: _usernameController,
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  labelText: 'Username',
-                  hintText: 'Enter your username',
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 24.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Avatar icon
+                const CircleAvatar(
+                  radius: 50,
+                  backgroundColor: Colors.orange,
+                  child: Icon(Icons.person, size: 50, color: Colors.white),
                 ),
-              ),
-              const SizedBox(height: 10),
+                const SizedBox(height: 24),
 
-              // Password field
-              TextField(
-                controller: _passwordController,
-                obscureText: true,
-                decoration: InputDecoration(
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  labelText: 'Password',
-                  hintText: 'Enter your password',
-                ),
-              ),
-              const SizedBox(height: 10),
-
-              // Confirm Password field — only shown on the Register screen
-              if (isRegister)
+                // Username field
                 TextField(
-                  controller: _confirmPasswordController,
+                  controller: _usernameController,
+                  decoration: InputDecoration(
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    labelText: 'Username',
+                    hintText: 'Enter your username',
+                  ),
+                ),
+                const SizedBox(height: 10),
+
+                // Password field
+                TextField(
+                  controller: _passwordController,
                   obscureText: true,
                   decoration: InputDecoration(
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    labelText: 'Confirm Password',
-                    hintText: 'Re-enter your password',
+                    labelText: 'Password',
+                    hintText: 'Enter your password',
                   ),
                 ),
-              if (isRegister) const SizedBox(height: 10),
+                const SizedBox(height: 10),
 
-              // Main action button — shows a spinner while _isLoading is true
-              ElevatedButton(
-                onPressed: _isLoading
-                    ? null // disabled while waiting for DB
-                    : (isRegister ? _handleRegister : _handleLogin),
-                child: _isLoading
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : Text(isRegister ? 'Register' : 'Login'),
-              ),
-              const SizedBox(height: 10),
+                // Confirm Password field — only shown on the Register screen
+                if (isRegister)
+                  TextField(
+                    controller: _confirmPasswordController,
+                    obscureText: true,
+                    decoration: InputDecoration(
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      labelText: 'Confirm Password',
+                      hintText: 'Re-enter your password',
+                    ),
+                  ),
+                if (isRegister) const SizedBox(height: 10),
 
-              // Toggle between Login ↔ Register
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    isRegister
-                        ? 'Already have an account?'
-                        : "Don't have an account?",
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      // pushReplacement swaps screens without adding to the stack,
-                      // so pressing Back doesn't toggle back and forth endlessly.
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              loginScreen(register: !isRegister),
-                        ),
-                      );
-                    },
-                    child: Text(isRegister ? 'Login' : 'Register'),
-                  ),
-                ],
-              ),
-            ],
+                // Main action button — shows a spinner while _isLoading is true
+                ElevatedButton(
+                  onPressed: _isLoading
+                      ? null // disabled while waiting for DB
+                      : (isRegister ? _handleRegister : _handleLogin),
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : Text(isRegister ? 'Register' : 'Login'),
+                ),
+                const SizedBox(height: 10),
+
+                // Toggle between Login ↔ Register
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      isRegister
+                          ? 'Already have an account?'
+                          : "Don't have an account?",
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        // pushReplacement swaps screens without adding to the stack,
+                        // so pressing Back doesn't toggle back and forth endlessly.
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                loginScreen(register: !isRegister),
+                          ),
+                        );
+                      },
+                      child: Text(isRegister ? 'Login' : 'Register'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -51,14 +51,30 @@ class _SplahScreenState extends State<SplahScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.school, size: 72, color: Colors.orange),
-            SizedBox(height: 16),
-            Text(
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Image.asset(
+                'assets/studentapp.png',
+                width: 96,
+                height: 96,
+                errorBuilder: (context, error, stackTrace) => const Icon(
+                  Icons.school,
+                  size: 72,
+                  color: Colors.orange,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
               'Student App',
               style: TextStyle(
                 fontSize: 28,
@@ -66,8 +82,8 @@ class _SplahScreenState extends State<SplahScreen> {
                 color: Colors.orange,
               ),
             ),
-            SizedBox(height: 12),
-            CircularProgressIndicator(color: Colors.orange),
+            const SizedBox(height: 20),
+            const CircularProgressIndicator(color: Colors.orange),
           ],
         ),
       ),

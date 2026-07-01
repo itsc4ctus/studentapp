@@ -35,7 +35,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final user = await UserDatabase.instance.getLoggedInUser();
     if (!mounted) return;
     _username = user?.username ?? '';
-    // Now we know who's logged in — fetch only their students.
     context.read<StudentBloc>().add(FetchStudent(_username));
   }
 
@@ -47,8 +46,29 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // ── Logout ────────────────────────────────────────────────────────────────
 
-  /// Finds whoever is logged in, flips their flag to 0, then goes to Login.
   Future<void> _handleLogout() async {
+    // Show confirmation dialog before logging out
+    final shouldLogout = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Confirm Logout'),
+        content: const Text('Are you sure you want to log out?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Logout'),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldLogout != true) return;
+
     final user = await UserDatabase.instance.getLoggedInUser();
     if (user != null) {
       await UserDatabase.instance.setLoggedOut(user.username);
@@ -67,65 +87,161 @@ class _HomeScreenState extends State<HomeScreen> {
       _isSearching = false;
       _searchController.clear();
     });
-    // Restore the full student list scoped to this admin
     context.read<StudentBloc>().add(FetchStudent(_username));
   }
 
-  // Called on every keystroke — passes both the query AND the username.
   void _onSearchChanged(String query) {
     context.read<StudentBloc>().add(SearchStudent(query, _username));
   }
 
+  // ── Drawer ────────────────────────────────────────────────────────────────
+
+  Widget _buildDrawer() {
+    return Drawer(
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          // Orange header showing the logged-in admin avatar + username
+          DrawerHeader(
+            decoration: const BoxDecoration(color: Colors.orange),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: 70,
+                  height: 70,
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Image.asset(
+                    'assets/studentapp.png',
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => const Icon(
+                      Icons.person,
+                      size: 35,
+                      color: Colors.orange,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 15),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text(
+                        'Student App',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _username.isEmpty ? 'Admin' : _username,
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 14,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // ── Refresh ────────────────────────────────────────────────────
+          ListTile(
+            leading: const Icon(Icons.refresh, color: Colors.orange),
+            title: const Text('Refresh'),
+            onTap: () {
+              Navigator.of(context).pop(); // close drawer first
+              context.read<StudentBloc>().add(FetchStudent(_username));
+            },
+          ),
+
+          // ── Map ────────────────────────────────────────────────────────
+          ListTile(
+            leading: const Icon(Icons.map_sharp, color: Colors.orange),
+            title: const Text('College Location'),
+            onTap: () {
+              Navigator.of(context).pop(); // close drawer first
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const MapScreen()),
+              );
+            },
+          ),
+
+          const Divider(),
+
+          // ── Logout ─────────────────────────────────────────────────────
+          ListTile(
+            leading: const Icon(Icons.logout, color: Colors.red),
+            title: const Text('Logout', style: TextStyle(color: Colors.red)),
+            onTap: () {
+              Navigator.of(context).pop(); // close drawer first
+              _handleLogout();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── Build ─────────────────────────────────────────────────────────────────
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // Flutter automatically adds the hamburger (☰) icon to the AppBar
+      // when a drawer is provided — no manual leading widget needed.
+      drawer: _buildDrawer(),
+
       appBar: AppBar(
-        // When searching: show TextField; otherwise show normal title
         title: _isSearching
             ? TextField(
                 controller: _searchController,
                 autofocus: true,
-                // onChanged fires on every keystroke → dispatches SearchStudent
                 onChanged: _onSearchChanged,
                 decoration: const InputDecoration(
                   hintText: 'Search students...',
                   border: InputBorder.none,
                 ),
               )
-            : const Text('HomeScreen'),
+            : Row(
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Image.asset(
+                      'assets/studentapp.png',
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) =>
+                          const SizedBox.shrink(),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Text('Student App'),
+                ],
+              ),
         actions: [
           if (_isSearching)
-            // Close button exits search mode
             IconButton(
               onPressed: _stopSearch,
               icon: const Icon(Icons.close),
             )
           else ...[
-            // Logout button — top-left of the non-search actions
-            IconButton(
-              onPressed: _handleLogout,
-              icon: const Icon(Icons.logout),
-              tooltip: 'Logout',
-            ),
-            IconButton(
-              onPressed: () {
-                // Refresh scoped to the logged-in admin
-                BlocProvider.of<StudentBloc>(context).add(FetchStudent(_username));
-              },
-              icon: const Icon(Icons.refresh),
-            ),
-
-            IconButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const MapScreen()),
-                );
-              },
-              icon: const Icon(Icons.map_sharp),
-              tooltip: 'College Location',
-            ),
-
             // Toggle between grid and list view
             IconButton(
               onPressed: () => setState(() => _isGridView = !_isGridView),
@@ -140,23 +256,16 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
 
-      // BlocBuilder listens to StudentBloc and rebuilds this widget
-      // whenever the Bloc emits a new StudentState.
-      // - `context` lets us access other providers or navigate.
-      // - `state` is the latest StudentState emitted by the Bloc.
       body: BlocBuilder<StudentBloc, StudentState>(
         builder: (context, state) {
-          // 1. Show Spinner when loading
           if (state is StudentLoading) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          // 2. Show Error Message if something goes wrong
           if (state is StudentError) {
             return Center(child: Text('Error: ${state.errorMessage}'));
           }
 
-          // 3. Handle the Loaded State
           if (state is StudentLoaded) {
             final students = state.students;
 
@@ -173,7 +282,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     SizedBox(height: 8),
                     Text(
-                      'Press + to add a student or refresh to load.',
+                      'Press + to add a student.',
                       style: TextStyle(fontSize: 13, color: Colors.grey),
                     ),
                   ],
@@ -181,19 +290,17 @@ class _HomeScreenState extends State<HomeScreen> {
               );
             }
 
-            // Switch between GridView and ListView based on _isGridView flag
             if (_isGridView) {
               return GridView.builder(
                 padding: const EdgeInsets.all(8),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,       // 2 columns
-                  childAspectRatio: 0.85,  // height relative to width
+                  crossAxisCount: 2,
+                  childAspectRatio: 0.85,
                   crossAxisSpacing: 4,
                   mainAxisSpacing: 4,
                 ),
                 itemCount: students.length,
                 itemBuilder: (context, index) {
-                  // gridView: true uses the card-style tile layout
                   return Studenttile(student: students[index], gridView: true);
                 },
               );
@@ -205,15 +312,12 @@ class _HomeScreenState extends State<HomeScreen> {
               itemBuilder: (context, index) {
                 return Studenttile(student: students[index], gridView: false);
               },
-              separatorBuilder: (context, index) {
-                return const SizedBox(height:10);
-              },
+              separatorBuilder: (context, index) => const SizedBox(height: 10),
             );
           }
 
-          // 4. Default fallback (e.g., StudentInitial state before loading starts)
           return const Center(
-            child: Text('Press the refresh button to load students.'),
+            child: Text('Open the drawer to refresh.'),
           );
         },
       ),
@@ -222,7 +326,6 @@ class _HomeScreenState extends State<HomeScreen> {
         onPressed: () {
           Navigator.push(
             context,
-            // Pass _username so the new student is stamped with this admin's name
             MaterialPageRoute(
               builder: (context) => AddOrEditStudent(username: _username),
             ),

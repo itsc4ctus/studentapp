@@ -41,6 +41,11 @@ class AppTheme {
         // ── FAB ─────────────────────────────────────────────────────────────
         floatingActionButtonTheme: const FloatingActionButtonThemeData(
           backgroundColor: Colors.orange,
+          elevation: 0,
+          focusElevation: 0,
+          hoverElevation: 0,
+          highlightElevation: 0,
+          disabledElevation: 0,
         ),
 
         // ── ElevatedButton ──────────────────────────────────────────────────
@@ -56,6 +61,21 @@ class AppTheme {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),
+          ),
+        ),
+
+        // ──SnackBar ──────────────────────────────────────────────────────
+        snackBarTheme: SnackBarThemeData(
+          backgroundColor: Colors.orange,
+          elevation: 0,
+          contentTextStyle: const TextStyle(
+            color: Colors.white,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
           ),
         ),
       );
