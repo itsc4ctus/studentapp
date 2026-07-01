@@ -9,7 +9,11 @@ import 'package:studentapp/services/bloc/student_bloc.dart';
 
 class AddOrEditStudent extends StatefulWidget {
   final StudentModel? student;
-  const AddOrEditStudent({super.key, this.student});
+  // The logged-in admin's username — required when adding a new student
+  // so the DB row is tagged with the correct owner.
+  // When editing, the username is taken from the existing student instead.
+  final String? username;
+  const AddOrEditStudent({super.key, this.student, this.username});
 
   @override
   State<AddOrEditStudent> createState() => _AddOrEditStudentState();
@@ -173,6 +177,9 @@ class _AddOrEditStudentState extends State<AddOrEditStudent> {
       semester: semester,
       cgpa: cgpa,
       image: _imagePath,
+      // When editing: keep the existing username (it belongs to the original admin).
+      // When adding:  stamp the logged-in admin's username from the widget param.
+      username: _isEditing ? widget.student!.username : widget.username,
     );
 
     _showConfirmationDialog(student);

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:studentapp/screens/homescreen/homescreen.dart';
 import 'package:studentapp/screens/splashscreen/splashscreen.dart';
-import 'package:studentapp/screens/tempscreen/tempscreen.dart';
 import 'package:studentapp/services/bloc/student_bloc.dart';
 import 'package:studentapp/services/sql/database.dart';
 

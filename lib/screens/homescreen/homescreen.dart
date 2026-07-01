@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:studentapp/screens/addstudentscreen/addoreditstudent.dart';
 import 'package:studentapp/screens/homescreen/widgets/studenttile.dart';
+import 'package:studentapp/screens/loginscreen/loginscreen.dart';
 import 'package:studentapp/screens/mapscreen/map_screen.dart';
 import 'package:studentapp/services/bloc/student_bloc.dart';
+import 'package:studentapp/services/sql/userdatabase.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -14,13 +16,48 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _isSearching = false;
-  bool _isGridView = false; // false = list view, true = grid view
+  bool _isGridView = false;
   final TextEditingController _searchController = TextEditingController();
+
+  // The username of the admin currently logged in.
+  // Loaded once in initState from UserDatabase, then reused everywhere.
+  String _username = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUsernameAndFetch();
+  }
+
+  /// Reads the logged-in user from the DB, stores their username,
+  /// then triggers the initial student fetch scoped to that username.
+  Future<void> _loadUsernameAndFetch() async {
+    final user = await UserDatabase.instance.getLoggedInUser();
+    if (!mounted) return;
+    _username = user?.username ?? '';
+    // Now we know who's logged in — fetch only their students.
+    context.read<StudentBloc>().add(FetchStudent(_username));
+  }
 
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  // ── Logout ────────────────────────────────────────────────────────────────
+
+  /// Finds whoever is logged in, flips their flag to 0, then goes to Login.
+  Future<void> _handleLogout() async {
+    final user = await UserDatabase.instance.getLoggedInUser();
+    if (user != null) {
+      await UserDatabase.instance.setLoggedOut(user.username);
+    }
+    if (!mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const loginScreen()),
+      (_) => false,
+    );
   }
 
   void _startSearch() => setState(() => _isSearching = true);
@@ -30,14 +67,13 @@ class _HomeScreenState extends State<HomeScreen> {
       _isSearching = false;
       _searchController.clear();
     });
-    // Restore the full student list when closing search
-    context.read<StudentBloc>().add(FetchStudent());
+    // Restore the full student list scoped to this admin
+    context.read<StudentBloc>().add(FetchStudent(_username));
   }
 
-  // Called on every keystroke in the search field.
-  // Dispatches SearchStudent event to the BLoC with the current query.
+  // Called on every keystroke — passes both the query AND the username.
   void _onSearchChanged(String query) {
-    context.read<StudentBloc>().add(SearchStudent(query));
+    context.read<StudentBloc>().add(SearchStudent(query, _username));
   }
 
   @override
@@ -65,9 +101,16 @@ class _HomeScreenState extends State<HomeScreen> {
               icon: const Icon(Icons.close),
             )
           else ...[
+            // Logout button — top-left of the non-search actions
+            IconButton(
+              onPressed: _handleLogout,
+              icon: const Icon(Icons.logout),
+              tooltip: 'Logout',
+            ),
             IconButton(
               onPressed: () {
-                BlocProvider.of<StudentBloc>(context).add(FetchStudent());
+                // Refresh scoped to the logged-in admin
+                BlocProvider.of<StudentBloc>(context).add(FetchStudent(_username));
               },
               icon: const Icon(Icons.refresh),
             ),
@@ -179,10 +222,13 @@ class _HomeScreenState extends State<HomeScreen> {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => AddOrEditStudent()),
+            // Pass _username so the new student is stamped with this admin's name
+            MaterialPageRoute(
+              builder: (context) => AddOrEditStudent(username: _username),
+            ),
           );
         },
-        child: Icon(Icons.add),
+        child: const Icon(Icons.add),
       ),
     );
   }

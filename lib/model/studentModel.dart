@@ -7,6 +7,7 @@ class StudentModel {
   int semester;
   double cgpa;
   String image;
+  String? username;
   StudentModel({
     required this.id,
     required this.name,
@@ -16,6 +17,7 @@ class StudentModel {
     required this.semester,
     required this.cgpa,
     required this.image,
+    this.username,
   });
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -26,6 +28,7 @@ class StudentModel {
     'semester': semester,
     'cgpa': cgpa,
     'image': image,
+    'username':username,
   };
   factory StudentModel.fromJson(Map<String, dynamic> json) => StudentModel(
     id: json['id'],
@@ -36,6 +39,7 @@ class StudentModel {
     semester: json['semester'],
     cgpa: json['cgpa'],
     image: json['image'],
+    username: json['username']??'admin',
   );
   
 }

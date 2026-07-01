@@ -10,11 +10,13 @@ class StudentBloc extends Bloc<StudentEvent, StudentState> {
   StudentBloc() : super(StudentInitial()) {
 
     // ─── FETCH ───────────────────────────────────────────────
+    // event.username tells us which admin is logged in.
+    // We only fetch rows WHERE username = event.username.
     on<FetchStudent>((event, emit) async {
       emit(StudentLoading());
       await Future.delayed(const Duration(seconds: 1));
       try {
-        final fetchedStudents = await getAllStudents();
+        final fetchedStudents = await getAllStudents(event.username);
         emit(StudentLoaded(students: fetchedStudents));
       } catch (e) {
         emit(StudentError(errorMessage: e.toString()));
@@ -22,14 +24,15 @@ class StudentBloc extends Bloc<StudentEvent, StudentState> {
     });
 
     // ─── ADD ─────────────────────────────────────────────────
+    // student.username is already stamped before the event is dispatched.
+    // After inserting, re-fetch using that same username to update the list.
     on<AddStudent>((event, emit) async {
       emit(StudentLoading());
       await Future.delayed(const Duration(seconds: 1));
       try {
-        // Insert the new student into the DB
         await addStudent(event.student);
-        // Re-fetch the full list so the UI stays in sync
-        final updatedStudents = await getAllStudents();
+        // Re-fetch scoped to the same admin who added the student
+        final updatedStudents = await getAllStudents(event.student.username!);
         emit(StudentLoaded(students: updatedStudents));
       } catch (e) {
         emit(StudentError(errorMessage: e.toString()));
@@ -41,10 +44,9 @@ class StudentBloc extends Bloc<StudentEvent, StudentState> {
       emit(StudentLoading());
       await Future.delayed(const Duration(seconds: 1));
       try {
-        // Update the matching row in the DB (matched by student.id)
         await editStudent(event.student);
-        // Re-fetch so the list reflects the change
-        final updatedStudents = await getAllStudents();
+        // Re-fetch scoped to the same admin
+        final updatedStudents = await getAllStudents(event.student.username!);
         emit(StudentLoaded(students: updatedStudents));
       } catch (e) {
         emit(StudentError(errorMessage: e.toString()));
@@ -52,14 +54,14 @@ class StudentBloc extends Bloc<StudentEvent, StudentState> {
     });
 
     // ─── DELETE ──────────────────────────────────────────────
+    // event.username is passed alongside the id so we can re-fetch correctly.
     on<DeleteStudent>((event, emit) async {
       emit(StudentLoading());
       await Future.delayed(const Duration(seconds: 1));
       try {
-        // Remove the row whose id matches event.id
         await deleteStudent(event.id);
-        // Re-fetch so the deleted student disappears from the list
-        final updatedStudents = await getAllStudents();
+        // Re-fetch scoped to the admin who triggered the delete
+        final updatedStudents = await getAllStudents(event.username);
         emit(StudentLoaded(students: updatedStudents));
       } catch (e) {
         emit(StudentError(errorMessage: e.toString()));
@@ -68,15 +70,14 @@ class StudentBloc extends Bloc<StudentEvent, StudentState> {
 
     // ─── SEARCH ──────────────────────────────────────────────
     on<SearchStudent>((event, emit) async {
-      // No loading spinner for search — keeps typing feel instant
       try {
         final List<StudentModel> results;
         if (event.query.trim().isEmpty) {
-          // Empty query → show all students (same as FetchStudent)
-          results = await getAllStudents();
+          // Empty query → show all students scoped to this admin
+          results = await getAllStudents(event.username);
         } else {
-          // Non-empty → ask DB for matching names via LIKE '%query%'
-          results = await searchStudents(event.query.trim());
+          // Non-empty → search names scoped to this admin
+          results = await searchStudents(event.query.trim(), event.username);
         }
         emit(StudentLoaded(students: results));
       } catch (e) {
@@ -84,7 +85,7 @@ class StudentBloc extends Bloc<StudentEvent, StudentState> {
       }
     });
 
-    // Auto-fetch students as soon as all handlers are registered
-    add(FetchStudent());
+    // NOTE: We no longer auto-fetch here because we don't know the username yet.
+    // HomeScreen triggers FetchStudent(username) after reading the logged-in user.
   }
-}
+}
