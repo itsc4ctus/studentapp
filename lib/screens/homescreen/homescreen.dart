@@ -155,22 +155,22 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          // ── Refresh ────────────────────────────────────────────────────
+          // ── Refresh ──────────────────────────────────────────────────
           ListTile(
             leading: const Icon(Icons.refresh, color: Colors.orange),
             title: const Text('Refresh'),
             onTap: () {
-              Navigator.of(context).pop(); // close drawer first
+              Navigator.of(context).pop();
               context.read<StudentBloc>().add(FetchStudent(_username));
             },
           ),
 
-          // ── Map ────────────────────────────────────────────────────────
+          // ── Map ──────────────────────────────────────────────────────
           ListTile(
             leading: const Icon(Icons.map_sharp, color: Colors.orange),
             title: const Text('College Location'),
             onTap: () {
-              Navigator.of(context).pop(); // close drawer first
+              Navigator.of(context).pop();
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const MapScreen()),
@@ -180,12 +180,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
           const Divider(),
 
-          // ── Logout ─────────────────────────────────────────────────────
+          // ── Logout ───────────────────────────────────────────────────
           ListTile(
             leading: const Icon(Icons.logout, color: Colors.red),
             title: const Text('Logout', style: TextStyle(color: Colors.red)),
             onTap: () {
-              Navigator.of(context).pop(); // close drawer first
+              Navigator.of(context).pop();
               _handleLogout();
             },
           ),
@@ -194,130 +194,264 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // ── Sliver body ───────────────────────────────────────────────────────────
+
+  Widget _buildSliverBody(StudentState state) {
+    if (state is StudentLoading) {
+      return const SliverFillRemaining(
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (state is StudentError) {
+      return SliverFillRemaining(
+        child: Center(child: Text('Error: ${state.errorMessage}')),
+      );
+    }
+
+    if (state is StudentLoaded) {
+      final students = state.students;
+
+      if (students.isEmpty) {
+        return const SliverFillRemaining(
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.school_outlined, size: 64, color: Colors.grey),
+                SizedBox(height: 16),
+                Text(
+                  'No students yet',
+                  style: TextStyle(fontSize: 18, color: Colors.grey),
+                ),
+                SizedBox(height: 8),
+                Text(
+                  'Press + to add a student.',
+                  style: TextStyle(fontSize: 13, color: Colors.grey),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+
+      if (_isGridView) {
+        return SliverPadding(
+          padding: const EdgeInsets.all(8),
+          sliver: SliverGrid(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) =>
+                  Studenttile(student: students[index], gridView: true),
+              childCount: students.length,
+            ),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              childAspectRatio: 0.76,
+              crossAxisSpacing: 4,
+              mainAxisSpacing: 4,
+            ),
+          ),
+        );
+      }
+
+      return SliverPadding(
+        padding: const EdgeInsets.all(12),
+        sliver: SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              if (index.isOdd) return const SizedBox(height: 10);
+              final studentIndex = index ~/ 2;
+              return Studenttile(
+                  student: students[studentIndex], gridView: false);
+            },
+            childCount: students.length * 2 - 1,
+          ),
+        ),
+      );
+    }
+
+    return const SliverFillRemaining(
+      child: Center(child: Text('Open the drawer to refresh.')),
+    );
+  }
+
   // ── Build ─────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // Flutter automatically adds the hamburger (☰) icon to the AppBar
-      // when a drawer is provided — no manual leading widget needed.
       drawer: _buildDrawer(),
-
-      appBar: AppBar(
-        title: _isSearching
-            ? TextField(
-                controller: _searchController,
-                autofocus: true,
-                onChanged: _onSearchChanged,
-                decoration: const InputDecoration(
-                  hintText: 'Search students...',
-                  border: InputBorder.none,
-                ),
-              )
-            : Row(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Image.asset(
-                      'assets/studentapp.png',
-                      fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) =>
-                          const SizedBox.shrink(),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  const Text('Student App'),
-                ],
-              ),
-        actions: [
-          if (_isSearching)
-            IconButton(
-              onPressed: _stopSearch,
-              icon: const Icon(Icons.close),
-            )
-          else ...[
-            // Toggle between grid and list view
-            IconButton(
-              onPressed: () => setState(() => _isGridView = !_isGridView),
-              icon: Icon(_isGridView ? Icons.view_list : Icons.grid_view),
-              tooltip: _isGridView ? 'List view' : 'Grid view',
-            ),
-            IconButton(
-              onPressed: _startSearch,
-              icon: const Icon(Icons.search),
-            ),
-          ],
-        ],
-      ),
-
       body: BlocBuilder<StudentBloc, StudentState>(
         builder: (context, state) {
-          if (state is StudentLoading) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          if (state is StudentError) {
-            return Center(child: Text('Error: ${state.errorMessage}'));
-          }
-
-          if (state is StudentLoaded) {
-            final students = state.students;
-
-            if (students.isEmpty) {
-              return const Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.school_outlined, size: 64, color: Colors.grey),
-                    SizedBox(height: 16),
-                    Text(
-                      'No students yet',
-                      style: TextStyle(fontSize: 18, color: Colors.grey),
+          return CustomScrollView(
+            physics: const BouncingScrollPhysics(),
+            slivers: [
+              // ── SliverAppBar ─────────────────────────────────────────
+              SliverAppBar(
+                expandedHeight: 140,
+                collapsedHeight: 65,
+                floating: false,
+                pinned: true,
+                snap: false,
+                elevation: 0,
+                scrolledUnderElevation: 6,
+                shadowColor: Colors.orange.withValues(alpha: 0.35),
+                backgroundColor: const Color(0xFFFF6F00),
+                foregroundColor: Colors.white,
+                // ── Collapsed toolbar: logo row OR search bar ──────────
+                // SliverAppBar.title only renders inside the fixed toolbar
+                // zone — it does NOT bleed into the expanded background.
+                title: _isSearching
+                    ? Container(
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.20),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.45),
+                          ),
+                        ),
+                        child: TextField(
+                          controller: _searchController,
+                          autofocus: true,
+                          onChanged: _onSearchChanged,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                          ),
+                          decoration: const InputDecoration(
+                            hintText: 'Search students...',
+                            hintStyle: TextStyle(color: Colors.white60),
+                            border: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 10,
+                            ),
+                            prefixIcon: Icon(
+                              Icons.search,
+                              color: Colors.white70,
+                              size: 18,
+                            ),
+                          ),
+                        ),
+                      )
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 30,
+                            height: 30,
+                            padding: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.15),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Image.asset(
+                              'assets/studentapp.png',
+                              fit: BoxFit.contain,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  const SizedBox.shrink(),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Text(
+                            'Student App',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ],
+                      ),
+                // ── Expanded background: gradient + greeting ───────────
+                // FlexibleSpaceBar has NO title — nothing overlaps the
+                // background. The greeting sits at the bottom of the
+                // expanded area, below the top toolbar icons.
+                flexibleSpace: FlexibleSpaceBar(
+                  collapseMode: CollapseMode.pin,
+                  background: Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color(0xFFFF6F00),
+                          Color(0xFFFF8F00),
+                          Color(0xFFFFA726),
+                        ],
+                      ),
                     ),
-                    SizedBox(height: 8),
-                    Text(
-                      'Press + to add a student.',
-                      style: TextStyle(fontSize: 13, color: Colors.grey),
+                    child: SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                        child: Column(
+                          // Push greeting to the bottom half of the
+                          // expanded area — well below the toolbar row.
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Hello, ${_username.isEmpty ? 'Admin' : _username} \u{1F44B}',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 22,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.3,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            const Text(
+                              'Manage your students',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                actions: [
+                  if (_isSearching)
+                    IconButton(
+                      onPressed: _stopSearch,
+                      icon: const Icon(Icons.close),
+                      tooltip: 'Cancel search',
+                    )
+                  else ...[
+                    IconButton(
+                      onPressed: () =>
+                          setState(() => _isGridView = !_isGridView),
+                      icon: Icon(
+                        _isGridView ? Icons.view_list : Icons.grid_view,
+                      ),
+                      tooltip: _isGridView ? 'List view' : 'Grid view',
+                    ),
+                    IconButton(
+                      onPressed: _startSearch,
+                      icon: const Icon(Icons.search),
+                      tooltip: 'Search',
                     ),
                   ],
-                ),
-              );
-            }
+                ],
+              ),
 
-            if (_isGridView) {
-              return GridView.builder(
-                padding: const EdgeInsets.all(8),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  childAspectRatio: 0.85,
-                  crossAxisSpacing: 4,
-                  mainAxisSpacing: 4,
-                ),
-                itemCount: students.length,
-                itemBuilder: (context, index) {
-                  return Studenttile(student: students[index], gridView: true);
-                },
-              );
-            }
-
-            return ListView.separated(
-              padding: const EdgeInsets.all(12),
-              itemCount: students.length,
-              itemBuilder: (context, index) {
-                return Studenttile(student: students[index], gridView: false);
-              },
-              separatorBuilder: (context, index) => const SizedBox(height: 10),
-            );
-          }
-
-          return const Center(
-            child: Text('Open the drawer to refresh.'),
+              // ── Content ───────────────────────────────────────────────
+              _buildSliverBody(state),
+            ],
           );
         },
       ),
@@ -331,6 +465,9 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           );
         },
+        backgroundColor: const Color(0xFFFF6F00),
+        foregroundColor: Colors.white,
+        elevation: 6,
         child: const Icon(Icons.add),
       ),
     );

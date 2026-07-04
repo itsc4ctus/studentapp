@@ -22,6 +22,7 @@ class MyApp extends StatelessWidget {
     return BlocProvider(
       create: (context) => StudentBloc(),
       child: MaterialApp(
+        debugShowCheckedModeBanner: false,
         title: 'Student App',
         // All theme config lives in lib/theme/app_theme.dart
         theme: AppTheme.light,
