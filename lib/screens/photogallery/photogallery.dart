@@ -63,12 +63,12 @@ class _PhotoGalleryState extends State<PhotoGallery> {
         backgroundColor: Colors.orange,
         foregroundColor: Colors.white,
         elevation: 0,
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _pickAndUploadImage(context),
-        backgroundColor: Colors.orange,
-        foregroundColor: Colors.white,
-        child: const Icon(Icons.add),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.add),
+            onPressed: () => _pickAndUploadImage(context),
+          ),
+        ],
       ),
       body: BlocConsumer<ImageBloc, ImageState>(
         listener: (context, state) {

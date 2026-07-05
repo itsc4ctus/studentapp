@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cloudinary/cloudinary.dart';
-import 'package:http/http.dart' as http;
+import 'package:dio/dio.dart';
 
 /// Cloudinary service for uploading, deleting, and listing college images.
 ///
@@ -22,7 +22,7 @@ class CloudinaryService {
   static final CloudinaryService instance = CloudinaryService._internal();
 
   // ---- Required config ----
-  static const String _cloudName = 'YOUR_CLOUD_NAME'; // <-- fill this in, shown next to API key on dashboard
+  static const String _cloudName = 'dfl9i0jet'; // <-- fill this in, shown next to API key on dashboard
   static const String _apiKey = '341642956291845';
   static const String _apiSecret = '6-VMFqiafZE2xW66zm9qKP8vq8Y'; // needed for signed upload, delete, and fetch
 
@@ -53,9 +53,6 @@ class CloudinaryService {
         folder: folder,
         fileName: DateTime.now().millisecondsSinceEpoch.toString(),
       );
-      // Note: since your "school" preset already sets asset folder to
-      // samples/schools and is Signed, this signed upload (api key + secret)
-      // works without needing to pass the preset name explicitly.
 
       if (response.isSuccessful) {
         return response.secureUrl;
@@ -78,24 +75,27 @@ class CloudinaryService {
     File imageFile, {
     String folder = _defaultFolder,
   }) async {
-    final uri = Uri.parse(
-      'https://api.cloudinary.com/v1_1/$_cloudName/image/upload',
-    );
-
+    final dio = Dio();
+    
     try {
-      final request = http.MultipartRequest('POST', uri)
-        ..fields['upload_preset'] = _uploadPreset
-        ..fields['folder'] = folder
-        ..files.add(await http.MultipartFile.fromPath('file', imageFile.path));
+      final formData = FormData.fromMap({
+        'upload_preset': _uploadPreset,
+        'folder': folder,
+        'file': await MultipartFile.fromFile(imageFile.path),
+      });
 
-      final streamedResponse = await request.send();
-      final response = await http.Response.fromStream(streamedResponse);
+      final response = await dio.post(
+        'https://api.cloudinary.com/v1_1/$_cloudName/image/upload',
+        data: formData,
+        options: Options(
+          validateStatus: (status) => true, // Don't throw exception on non-200
+        ),
+      );
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        return data['secure_url'] as String?;
+        return response.data['secure_url'] as String?;
       } else {
-        print('Unsigned upload failed: ${response.body}');
+        print('Unsigned upload failed: ${response.data}');
         return null;
       }
     } catch (e) {
@@ -131,29 +131,27 @@ class CloudinaryService {
     int maxResults = 100,
   }) async {
     final credentials = base64Encode(utf8.encode('$_apiKey:$_apiSecret'));
-
-    final uri = Uri.https(
-      'api.cloudinary.com',
-      '/v1_1/$_cloudName/resources/image',
-      {
-        'type': 'upload',
-        'prefix': folder,
-        'max_results': '$maxResults',
-      },
-    );
+    final dio = Dio();
 
     try {
-      final response = await http.get(
-        uri,
-        headers: {'Authorization': 'Basic $credentials'},
+      final response = await dio.get(
+        'https://api.cloudinary.com/v1_1/$_cloudName/resources/image',
+        queryParameters: {
+          'type': 'upload',
+          'prefix': folder,
+          'max_results': maxResults,
+        },
+        options: Options(
+          headers: {'Authorization': 'Basic $credentials'},
+          validateStatus: (status) => true,
+        ),
       );
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body) as Map<String, dynamic>;
-        final resources = data['resources'] as List<dynamic>? ?? [];
+        final resources = response.data['resources'] as List<dynamic>? ?? [];
         return resources.cast<Map<String, dynamic>>();
       } else {
-        print('Fetch failed: ${response.body}');
+        print('Fetch failed: ${response.data}');
         return [];
       }
     } catch (e) {
