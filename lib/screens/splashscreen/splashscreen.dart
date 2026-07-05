@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:studentapp/screens/homescreen/homescreen.dart';
+import 'package:studentapp/screens/navigation/main_navigation_screen.dart';
 import 'package:studentapp/screens/loginscreen/loginscreen.dart';
 import 'package:studentapp/services/sql/userdatabase.dart';
 
@@ -36,7 +36,7 @@ class _SplahScreenState extends State<SplahScreen> {
       // ✅ User already logged in — skip login, go home
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
-          builder: (_) => const HomeScreen(),
+          builder: (_) => const MainNavigationScreen(),
         ),
       );
     } else {

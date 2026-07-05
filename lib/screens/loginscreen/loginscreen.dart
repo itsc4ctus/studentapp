@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:studentapp/model/usermodel.dart';
-import 'package:studentapp/screens/homescreen/homescreen.dart';
+import 'package:studentapp/screens/navigation/main_navigation_screen.dart';
 import 'package:studentapp/services/sql/userdatabase.dart';
 
 class loginScreen extends StatefulWidget {
@@ -39,11 +39,11 @@ class _loginScreenState extends State<loginScreen> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
-  /// Navigates to HomeScreen and clears the entire navigation stack.
+  /// Navigates to MainNavigationScreen and clears the entire navigation stack.
   /// The user can no longer press Back to return to Login.
   void _goHome() {
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const HomeScreen()),
+      MaterialPageRoute(builder: (_) => const MainNavigationScreen()),
       (_) => false, // remove ALL previous routes
     );
   }
