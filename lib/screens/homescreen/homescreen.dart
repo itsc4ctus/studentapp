@@ -5,6 +5,7 @@ import 'package:studentapp/screens/analytics/analyticsscreen.dart';
 import 'package:studentapp/screens/homescreen/widgets/studenttile.dart';
 import 'package:studentapp/screens/loginscreen/loginscreen.dart';
 import 'package:studentapp/screens/mapscreen/map_screen.dart';
+import 'package:studentapp/screens/photogallery/photogallery.dart';
 import 'package:studentapp/services/bloc/student_bloc.dart';
 import 'package:studentapp/services/sql/userdatabase.dart';
 
@@ -187,6 +188,18 @@ class _HomeScreenState extends State<HomeScreen> {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const AnalyticsScreen()),
+              );
+            },
+          ),
+
+            ListTile(
+            leading: const Icon(Icons.analytics_sharp, color: Colors.orange),
+            title: const Text('Photo Gallery'),
+            onTap: () {
+              Navigator.of(context).pop();
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PhotoGallery() ),
               );
             },
           ),
