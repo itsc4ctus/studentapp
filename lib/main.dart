@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:studentapp/screens/splashscreen/splashscreen.dart';
 import 'package:studentapp/services/bloc/student_bloc.dart';
+import 'package:studentapp/services/imagebloc/bloc/image_bloc.dart';
 import 'package:studentapp/services/sql/database.dart';
 import 'package:studentapp/theme/app_theme.dart';
 
@@ -19,8 +20,11 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => StudentBloc(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (context) => StudentBloc()),
+        BlocProvider(create: (context) => ImageBloc()),
+      ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Student App',
