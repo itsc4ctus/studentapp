@@ -43,6 +43,7 @@ dependencies:
   flutter_map: ^8.3.0
   share_plus: ^10.1.4
   path: ^1.9.1
+  graphic: ^2.7.0
 
 
 dev_dependencies:

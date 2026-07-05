@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:studentapp/screens/addstudentscreen/addoreditstudent.dart';
+import 'package:studentapp/screens/analytics/analyticsscreen.dart';
 import 'package:studentapp/screens/homescreen/widgets/studenttile.dart';
 import 'package:studentapp/screens/loginscreen/loginscreen.dart';
 import 'package:studentapp/screens/mapscreen/map_screen.dart';
@@ -177,6 +178,19 @@ class _HomeScreenState extends State<HomeScreen> {
               );
             },
           ),
+ // ── Map ──────────────────────────────────────────────────────
+          ListTile(
+            leading: const Icon(Icons.analytics_sharp, color: Colors.orange),
+            title: const Text('Analytics'),
+            onTap: () {
+              Navigator.of(context).pop();
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AnalyticsScreen()),
+              );
+            },
+          ),
+
 
           const Divider(),
 
