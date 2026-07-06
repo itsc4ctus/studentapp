@@ -4,6 +4,7 @@ part of 'todo_bloc.dart';
 sealed class TodoEvent {}
 
 class AddTodo extends TodoEvent {
+  
   final String title;
   final bool completed;
   AddTodo({required this.title, required this.completed});

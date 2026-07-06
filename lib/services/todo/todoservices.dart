@@ -101,6 +101,7 @@ class TodoService {
   //   2. The server creates the record, assigns it an ID, and returns it.
   //   3. We decode the response and wrap it in a Todomodel.
   Future<Todomodel> uploadTodo({
+
     required String title,
     required bool completed,
   }) async {
