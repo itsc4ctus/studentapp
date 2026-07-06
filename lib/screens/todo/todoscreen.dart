@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remixicon/remixicon.dart';
 import 'package:studentapp/data/constants.dart';
 import 'package:studentapp/model/todoModel.dart';
+import 'package:studentapp/services/sql/userdatabase.dart';
 import 'package:studentapp/services/todobloc/bloc/todo_bloc.dart';
 
 class TodoScreen extends StatefulWidget {
@@ -13,6 +15,9 @@ class TodoScreen extends StatefulWidget {
 
 class _TodoScreenState extends State<TodoScreen> {
   final _titleController = TextEditingController();
+  // The username of the currently logged-in admin — loaded once in initState.
+  // Every event dispatched to TodoBloc carries this so todos stay scoped.
+  String _username = '';
 
   @override
   void dispose() {
@@ -66,9 +71,13 @@ class _TodoScreenState extends State<TodoScreen> {
                 onPressed: () {
                   final title = _titleController.text.trim();
                   if (title.isEmpty) return;
-                  // Dispatch AddTodo event to the bloc
+                  // Dispatch AddTodo — username stamps ownership on the new todo
                   context.read<TodoBloc>().add(
-                        AddTodo(title: title, completed: false),
+                        AddTodo(
+                          title: title,
+                          completed: false,
+                          username: _username,
+                        ),
                       );
                   Navigator.of(sheetContext).pop();
                 },
@@ -91,19 +100,59 @@ class _TodoScreenState extends State<TodoScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    _loadUsernameAndFetch();
+  }
+
+  /// Reads the logged-in admin's username from the local DB,
+  /// then fetches only their todos — mirrors HomeScreen._loadUsernameAndFetch.
+  Future<void> _loadUsernameAndFetch() async {
+    final user = await UserDatabase.instance.getLoggedInUser();
+    if (!mounted) return;
+    _username = user?.username ?? '';
+    context.read<TodoBloc>().add(FetchTodo(username: _username));
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'Todo List',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Remix.refresh_line),
+            tooltip: 'Refresh Todos',
+            onPressed: () {
+              context.read<TodoBloc>().add(FetchTodo(username: _username));
+            },
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: [
-            Text('Todo Screen'),
             BlocBuilder<TodoBloc, TodoState>(
               builder: (context, state) {
-                if (state is TodoInitial) {
-                  return const Center(child: CircularProgressIndicator());
-                } else if (state is TodoLoading) {
-                  return const Center(child: CircularProgressIndicator());
+                if (state is TodoLoading || state is TodoInitial) {
+                  return const Expanded(
+                    child: Center(child: CircularProgressIndicator()),
+                  );
                 } else if (state is TodoLoaded) {
+                  if (state.todos.isEmpty) {
+                    return const Expanded(
+                      child: Center(
+                        child: Text(
+                          'No todos yet. Tap + to add one!',
+                          style: TextStyle(color: Colors.grey),
+                        ),
+                      ),
+                    );
+                  }
                   return Expanded(
                     child: ListView.builder(
                       itemCount: state.todos.length,
@@ -114,7 +163,27 @@ class _TodoScreenState extends State<TodoScreen> {
                     ),
                   );
                 } else if (state is TodoError) {
-                  return Center(child: Text('Something went wrong '));
+                  return Expanded(
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.error_outline, color: Colors.red, size: 48),
+                          const SizedBox(height: 12),
+                          Text(
+                            state.error,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: Colors.grey),
+                          ),
+                          const SizedBox(height: 16),
+                          ElevatedButton(
+                            onPressed: () => context.read<TodoBloc>().add(FetchTodo(username: _username)),
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
                 }
                 return const SizedBox.shrink();
               },
@@ -123,6 +192,10 @@ class _TodoScreenState extends State<TodoScreen> {
         ),
       ),
       floatingActionButton: FloatingActionButton(
+        // heroTag: null prevents the "multiple heroes with same tag" crash
+        // when this screen shares a Navigator with other screens that also
+        // have FloatingActionButtons.
+        heroTag: null,
         onPressed: () => _showAddTodoSheet(context),
         backgroundColor: Colors.orange,
         child: Icon(AppConstants.addIcon, color: Colors.white),
@@ -199,6 +272,7 @@ class TodoTile extends StatelessWidget {
                       id: todo.id,
                       title: todo.title,
                       completed: checked ?? false,
+                      username: todo.username, // preserve owner
                     ),
                   );
                 },
@@ -239,7 +313,9 @@ class TodoTile extends StatelessWidget {
           TextButton(
             onPressed: () {
               Navigator.of(dialogContext).pop();
-              context.read<TodoBloc>().add(DeleteTodo(id: todo.id));
+              context.read<TodoBloc>().add(
+                DeleteTodo(id: todo.id, username: todo.username),
+              );
             },
             style: TextButton.styleFrom(foregroundColor: Colors.red),
             child: const Text('Delete'),

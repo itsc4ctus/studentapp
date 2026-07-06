@@ -4,6 +4,7 @@ import 'package:studentapp/screens/splashscreen/splashscreen.dart';
 import 'package:studentapp/services/bloc/student_bloc.dart';
 import 'package:studentapp/services/imagebloc/bloc/image_bloc.dart';
 import 'package:studentapp/services/sql/database.dart';
+import 'package:studentapp/services/todobloc/bloc/todo_bloc.dart';
 import 'package:studentapp/theme/app_theme.dart';
 
 // main() is async so we can await initDatabase() before the app starts
@@ -24,6 +25,7 @@ class MyApp extends StatelessWidget {
       providers: [
         BlocProvider(create: (context) => StudentBloc()),
         BlocProvider(create: (context) => ImageBloc()),
+        BlocProvider(create: (context) => TodoBloc()),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

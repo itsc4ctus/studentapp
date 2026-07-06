@@ -5,6 +5,7 @@ import 'package:studentapp/screens/addstudentscreen/addoreditstudent.dart';
 import 'package:studentapp/screens/analytics/analyticsscreen.dart';
 import 'package:studentapp/screens/homescreen/homescreen.dart';
 import 'package:studentapp/screens/photogallery/photogallery.dart';
+import 'package:studentapp/screens/todo/todoscreen.dart';
 import 'package:studentapp/services/sql/userdatabase.dart';
 
 class MainNavigationScreen extends StatefulWidget {
@@ -38,7 +39,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         const HomeScreen(),
         const AnalyticsScreen(),
         const PhotoGallery(),
-        AddOrEditStudent(username: _username),
+        const TodoScreen(),
       ];
 
   @override
@@ -87,8 +88,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   text: 'Gallery',
                 ),
                 GButton(
-                  icon: AppConstants.addIcon,
-                  text: 'Add Student',
+                  icon: AppConstants.todoIcon,
+                  text: 'Todo',
                 ),
               ],
               selectedIndex: _selectedIndex,

@@ -10,4 +10,5 @@ class AppConstants {
   static const IconData addIcon = Remix.add_line;
   static const IconData editIcon = Remix.edit_line;
   static const IconData searchIcon = Remix.search_line;
+  static const IconData todoIcon = Remix.check_fill;
 }

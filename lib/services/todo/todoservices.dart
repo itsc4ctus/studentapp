@@ -56,37 +56,29 @@ class TodoService {
   //   Update one: PUT    https://.../todo/42
   //   Delete one: DELETE https://.../todo/42
   static const String _baseUrl =
-      'https://6a4b42b6f5eab0bb6b627757.mockapi.io/todo/v1/todo';
+      'https://6a4b42b6f5eab0bb6b627757.mockapi.io/todo/v1/todos';
 
   // ─────────────────────────────────────────────────────────────────────────
-  // GET — Fetch ALL todos
+  // GET — Fetch todos scoped to [username]
   // ─────────────────────────────────────────────────────────────────────────
-  // Returns: List<Todomodel>  (a typed list, not raw dynamic)
-  //
-  // HOW IT WORKS:
-  //   1. We send an HTTP GET request to _baseUrl.
-  //   2. The server responds with a JSON array:
-  //        [ {"id":"1","title":"Buy milk","completed":false}, ... ]
-  //   3. jsonDecode turns that string into a Dart List<dynamic>.
-  //   4. We map each item through Todomodel.fromJson() to get typed objects.
-  Future<List<Todomodel>> getAllTodo() async {
-    // Step 1 → Send GET request. 'await' pauses here until the server replies.
+  // MockAPI does not support server-side WHERE filtering, so we:
+  //   1. Fetch ALL todos from the server.
+  //   2. Client-side filter: keep only todos whose username matches.
+  // This mirrors how getAllStudents() uses SQL's WHERE username = ?.
+  Future<List<Todomodel>> getAllTodo(String username) async {
+    // Step 1 → Fetch all todos from the API
     final response = await http.get(Uri.parse(_baseUrl));
 
-    // Step 2 → Check if the server accepted our request.
-    //   200 = HTTP OK (everything went fine)
     if (response.statusCode == 200) {
-      // Step 3 → response.body is a raw JSON string. We decode it to a Dart List.
       final List<dynamic> jsonList = jsonDecode(response.body);
 
-      // Step 4 → Convert each Map in the list into a Todomodel object.
-      //   .map() iterates over every item.
-      //   Todomodel.fromJson(item) reads the map and fills our model fields.
-      //   .toList() collects the results into a proper List.
-      return jsonList.map((item) => Todomodel.fromJson(item)).toList();
+      // Step 2 → Parse every item into a Todomodel
+      final allTodos = jsonList.map((item) => Todomodel.fromJson(item)).toList();
+
+      // Step 3 → Filter: only return todos belonging to this admin
+      return allTodos.where((todo) => todo.username == username).toList();
     }
 
-    // If statusCode was anything other than 200, something went wrong.
     throw Exception(
         'Failed to fetch todos. Status code: ${response.statusCode}');
   }
@@ -100,32 +92,23 @@ class TodoService {
   //   1. We send an HTTP POST request with a JSON body.
   //   2. The server creates the record, assigns it an ID, and returns it.
   //   3. We decode the response and wrap it in a Todomodel.
+  // POST — stamp [username] so we know which admin owns this todo
   Future<Todomodel> uploadTodo({
-
     required String title,
     required bool completed,
+    required String username, // owner of this todo
   }) async {
-    // Step 1 → Send POST request.
     final response = await http.post(
       Uri.parse(_baseUrl),
-
-      // HEADERS tell the server what kind of data we're sending.
-      // 'Content-Type: application/json' means "the body is JSON".
-      headers: {
-        'Content-Type': 'application/json',
-      },
-
-      // BODY is the actual data we want to create on the server.
-      // jsonEncode converts our Dart map → JSON string.
+      headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'title': title,
         'completed': completed,
+        'username': username, // stamped so getAllTodo can filter by it
       }),
     );
 
-    // Step 2 → 201 = HTTP Created (new resource was successfully created)
     if (response.statusCode == 201) {
-      // Step 3 → The server returns the full object (now with a server ID).
       return Todomodel.fromJson(jsonDecode(response.body));
     }
 
@@ -142,24 +125,23 @@ class TodoService {
   //   1. We append the todo's ID to the URL → the server knows WHICH item to update.
   //   2. We send the full updated object in the body.
   //   3. The server saves the changes and returns the updated object.
+  // PUT — preserve username when updating so it stays scoped to the admin
   Future<Todomodel> editTodo({
-    required String id, // Which todo to update (the server-assigned ID)
+    required String id,
     required String title,
     required bool completed,
+    required String username, // keep the owner intact
   }) async {
-    // Step 1 → '$_baseUrl/$id' targets a specific todo, e.g. ".../todo/42"
     final response = await http.put(
       Uri.parse('$_baseUrl/$id'),
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'title': title,
         'completed': completed,
+        'username': username,
       }),
     );
 
-    // Step 2 → 200 = OK (update was successful)
     if (response.statusCode == 200) {
       return Todomodel.fromJson(jsonDecode(response.body));
     }
