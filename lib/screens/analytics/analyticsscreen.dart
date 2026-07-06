@@ -35,81 +35,44 @@ class AnalyticsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        backgroundColor: const Color(0xFFFF6F00),
+        foregroundColor: Colors.white,
+        elevation: 0,
+        titleSpacing: 16,
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.analytics_rounded,
+              color: Colors.white,
+              size: 24,
+            ),
+            const SizedBox(width: 10),
+            const Text(
+              'Analytics',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
+              ),
+            ),
+          ],
+        ),
+      ),
       body: BlocBuilder<StudentBloc, StudentState>(
         builder: (context, state) {
-          return CustomScrollView(
-            physics: const BouncingScrollPhysics(),
-            slivers: [
-              // ── App bar ───────────────────────────────────────────────────
-              SliverAppBar(
-                expandedHeight: 120,
-                collapsedHeight: 60,
-                pinned: true,
-                floating: false,
-                backgroundColor: const Color(0xFFFF6F00),
-                foregroundColor: Colors.white,
-                elevation: 0,
-                flexibleSpace: FlexibleSpaceBar(
-                  collapseMode: CollapseMode.pin,
-                  background: Container(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [Color(0xFFFF6F00), Color(0xFFFF8F00)],
-                      ),
-                    ),
-                    child: SafeArea(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                const Icon(Icons.analytics_rounded,
-                                    color: Colors.white, size: 26),
-                                const SizedBox(width: 10),
-                                const Text(
-                                  'Analytics',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 0.5,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 2),
-                            const Text(
-                              'Student insights & statistics',
-                              style: TextStyle(
-                                  color: Colors.white70, fontSize: 13),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
-              // ── Content ───────────────────────────────────────────────────
-              if (state is StudentLoading)
-                const SliverFillRemaining(child: _LoadingView())
-              else if (state is StudentError)
-                SliverFillRemaining(
-                    child: _ErrorView(message: state.errorMessage))
-              else if (state is StudentLoaded)
-                state.students.isEmpty
-                    ? const SliverFillRemaining(child: _EmptyView())
-                    : _AnalyticsBody(students: state.students)
-              else
-                const SliverFillRemaining(child: _EmptyView()),
-            ],
-          );
+          if (state is StudentLoading) return const _LoadingView();
+          if (state is StudentError) return _ErrorView(message: state.errorMessage);
+          if (state is StudentLoaded) {
+            if (state.students.isEmpty) return const _EmptyView();
+            return CustomScrollView(
+              physics: const BouncingScrollPhysics(),
+              slivers: [_AnalyticsBody(students: state.students)],
+            );
+          }
+          return const _EmptyView();
         },
       ),
     );

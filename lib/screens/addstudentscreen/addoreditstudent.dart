@@ -322,7 +322,30 @@ class _AddOrEditStudentState extends State<AddOrEditStudent> {
     return Scaffold(
       // AppBar title changes dynamically based on whether we are adding or editing
       appBar: AppBar(
-        title: Text(_isEditing ? 'Edit Student' : 'Add Student'),
+        automaticallyImplyLeading: false,
+        backgroundColor: const Color(0xFFFF6F00),
+        foregroundColor: Colors.white,
+        elevation: 0,
+        titleSpacing: 16,
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.person_add_rounded,
+              color: Colors.white,
+              size: 24,
+            ),
+            const SizedBox(width: 10),
+            Text(
+              _isEditing ? 'Edit Student' : 'Add Student',
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
+              ),
+            ),
+          ],
+        ),
       ),
       body: SingleChildScrollView(
         child: Padding(

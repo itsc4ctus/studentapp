@@ -59,10 +59,30 @@ class _PhotoGalleryState extends State<PhotoGallery> {
     return Scaffold(
       backgroundColor: Colors.grey[100],
       appBar: AppBar(
-        title: const Text('Photo Gallery'),
-        backgroundColor: Colors.orange,
+        automaticallyImplyLeading: false,
+        backgroundColor: const Color(0xFFFF6F00),
         foregroundColor: Colors.white,
         elevation: 0,
+        titleSpacing: 16,
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.photo_library_rounded,
+              color: Colors.white,
+              size: 24,
+            ),
+            const SizedBox(width: 10),
+            const Text(
+              'Photo Gallery',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                fontSize: 18,
+              ),
+            ),
+          ],
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.add),
