@@ -1,6 +1,7 @@
-﻿import 'dart:io';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:studentapp/data/constants.dart';
 import 'package:studentapp/model/studentModel.dart';
 import 'package:studentapp/screens/addstudentscreen/addoreditstudent.dart';
 import 'package:studentapp/screens/viewstudentscreen/viewstudentscreen.dart';
@@ -121,7 +122,7 @@ Widget _buildGridCard(
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: const Icon(Icons.edit_outlined),
+                  child: const Icon(AppConstants.editIcon),
                 ),
                 const SizedBox(width: 12),
                 OutlinedButton(
@@ -137,7 +138,7 @@ Widget _buildGridCard(
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: const Icon(Icons.delete_outline),
+                  child: const Icon(AppConstants.deleteIcon),
                 ),
               ],
             ),
@@ -237,7 +238,7 @@ Widget _buildListCard(
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: const Icon(Icons.edit_outlined),
+              child: const Icon(AppConstants.editIcon),
             ),
             const SizedBox(width: 8),
             OutlinedButton(
@@ -253,7 +254,7 @@ Widget _buildListCard(
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: const Icon(Icons.delete_outline),
+              child: const Icon(AppConstants.deleteIcon),
             ),
           ],
         ),

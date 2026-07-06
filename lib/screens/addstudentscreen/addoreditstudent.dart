@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:studentapp/data/constants.dart';
 import 'package:studentapp/model/studentModel.dart';
 import 'package:studentapp/screens/homescreen/homescreen.dart';
 import 'package:studentapp/services/bloc/student_bloc.dart';
@@ -330,8 +331,8 @@ class _AddOrEditStudentState extends State<AddOrEditStudent> {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.person_add_rounded,
+            Icon(
+              _isEditing ? AppConstants.editIcon : AppConstants.addIcon,
               color: Colors.white,
               size: 24,
             ),

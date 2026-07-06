@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:studentapp/data/constants.dart';
 import 'package:studentapp/services/imagebloc/bloc/image_bloc.dart';
 
 class PhotoGallery extends StatefulWidget {
@@ -68,7 +69,7 @@ class _PhotoGalleryState extends State<PhotoGallery> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(
-              Icons.photo_library_rounded,
+              AppConstants.photogalleryIcon,
               color: Colors.white,
               size: 24,
             ),
@@ -85,7 +86,7 @@ class _PhotoGalleryState extends State<PhotoGallery> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.add),
+            icon: const Icon(AppConstants.addIcon),
             onPressed: () => _pickAndUploadImage(context),
           ),
         ],

@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:graphic/graphic.dart';
+import 'package:studentapp/data/constants.dart';
 import 'package:studentapp/model/studentModel.dart';
 import 'package:studentapp/services/bloc/student_bloc.dart';
 
@@ -45,7 +46,7 @@ class AnalyticsScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(
-              Icons.analytics_rounded,
+              AppConstants.analyticsicon,
               color: Colors.white,
               size: 24,
             ),
