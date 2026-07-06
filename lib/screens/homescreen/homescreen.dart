@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:remixicon/remixicon.dart';
+import 'package:studentapp/data/constants.dart';
 import 'package:studentapp/screens/addstudentscreen/addoreditstudent.dart';
 import 'package:studentapp/screens/analytics/analyticsscreen.dart';
 import 'package:studentapp/screens/homescreen/widgets/studenttile.dart';
@@ -159,7 +161,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
           // ── Refresh ──────────────────────────────────────────────────
           ListTile(
-            leading: const Icon(Icons.refresh, color: Colors.orange),
+            leading: const Icon(Remix.refresh_line, color: Colors.orange),
             title: const Text('Refresh'),
             onTap: () {
               Navigator.of(context).pop();
@@ -169,7 +171,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
           // ── Map ──────────────────────────────────────────────────────
           ListTile(
-            leading: const Icon(Icons.map_sharp, color: Colors.orange),
+            leading: const Icon(AppConstants.locationmapIcon, color: Colors.orange),
             title: const Text('College Location'),
             onTap: () {
               Navigator.of(context).pop();
@@ -179,9 +181,9 @@ class _HomeScreenState extends State<HomeScreen> {
               );
             },
           ),
- // ── Map ──────────────────────────────────────────────────────
+          // ── Analytics ────────────────────────────────────────────────
           ListTile(
-            leading: const Icon(Icons.analytics_sharp, color: Colors.orange),
+            leading: const Icon(AppConstants.analyticsicon, color: Colors.orange),
             title: const Text('Analytics'),
             onTap: () {
               Navigator.of(context).pop();
@@ -192,8 +194,8 @@ class _HomeScreenState extends State<HomeScreen> {
             },
           ),
 
-            ListTile(
-            leading: const Icon(Icons.analytics_sharp, color: Colors.orange),
+          ListTile(
+            leading: const Icon(AppConstants.photogalleryIcon, color: Colors.orange),
             title: const Text('Photo Gallery'),
             onTap: () {
               Navigator.of(context).pop();
@@ -209,7 +211,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
           // ── Logout ───────────────────────────────────────────────────
           ListTile(
-            leading: const Icon(Icons.logout, color: Colors.red),
+            leading: const Icon(Remix.logout_box_line, color: Colors.red),
             title: const Text('Logout', style: TextStyle(color: Colors.red)),
             onTap: () {
               Navigator.of(context).pop();
@@ -357,7 +359,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               vertical: 10,
                             ),
                             prefixIcon: Icon(
-                              Icons.search,
+                              AppConstants.searchIcon,
                               color: Colors.white70,
                               size: 18,
                             ),
@@ -469,7 +471,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     IconButton(
                       onPressed: _startSearch,
-                      icon: const Icon(Icons.search),
+                      icon: const Icon(AppConstants.searchIcon),
                       tooltip: 'Search',
                     ),
                   ],

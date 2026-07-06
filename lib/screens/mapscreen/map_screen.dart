@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:remixicon/remixicon.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:studentapp/data/constants.dart';
 import 'package:studentapp/services/mapbloc/bloc/map_bloc.dart';
 
 class MapScreen extends StatelessWidget {
@@ -126,7 +128,7 @@ class _MapBodyState extends State<_MapBody> {
                       subject: 'College Location',
                     );
                   },
-                  icon: const Icon(Icons.share),
+                  icon: const Icon(Remix.share_forward_line),
                   tooltip: 'Share Location',
                 ),
                 IconButton(
@@ -134,7 +136,7 @@ class _MapBodyState extends State<_MapBody> {
                     // Dispatch ClearMapLocation → Bloc removes from SharedPreferences → emits MapInitial
                     context.read<MapBloc>().add(ClearMapLocation());
                   },
-                  icon: const Icon(Icons.delete_outline),
+                  icon: const Icon(AppConstants.deleteIcon),
                   tooltip: 'Clear Location',
                 ),
               ],
