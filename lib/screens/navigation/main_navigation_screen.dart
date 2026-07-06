@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_nav_bar/google_nav_bar.dart';
+import 'package:studentapp/data/constants.dart';
 import 'package:studentapp/screens/addstudentscreen/addoreditstudent.dart';
 import 'package:studentapp/screens/analytics/analyticsscreen.dart';
 import 'package:studentapp/screens/homescreen/homescreen.dart';
@@ -74,19 +75,19 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               color: Colors.grey.shade600,
               tabs: const [
                 GButton(
-                  icon: Icons.home_rounded,
+                  icon: AppConstants.homeicon,
                   text: 'Home',
                 ),
                 GButton(
-                  icon: Icons.analytics_rounded,
+                  icon: AppConstants.analyticsicon,
                   text: 'Analytics',
                 ),
                 GButton(
-                  icon: Icons.photo_library_rounded,
+                  icon: AppConstants.photogalleryIcon,
                   text: 'Gallery',
                 ),
                 GButton(
-                  icon: Icons.person_add_rounded,
+                  icon: AppConstants.addIcon,
                   text: 'Add Student',
                 ),
               ],
