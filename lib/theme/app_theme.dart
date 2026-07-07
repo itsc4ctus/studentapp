@@ -41,6 +41,7 @@ class AppTheme {
         // ── FAB ─────────────────────────────────────────────────────────────
         floatingActionButtonTheme: const FloatingActionButtonThemeData(
           backgroundColor: Colors.orange,
+          foregroundColor: Colors.white,
           elevation: 0,
           focusElevation: 0,
           hoverElevation: 0,

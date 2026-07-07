@@ -494,9 +494,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           );
         },
-        backgroundColor: const Color(0xFFFF6F00),
-        foregroundColor: Colors.white,
-        elevation: 6,
+       
         child: const Icon(Icons.add),
       ),
     );
